@@ -1,739 +1,792 @@
-/* ==========================================================================
-   SITE DE EVANGELIZAÇÃO · ACAMPs 2027
-   Comunidade Católica Shalom de Santos
+/* ── 1. FONTE DO TÍTULO (Anton) ── */
+@font-face {
+  font-family: 'Anton';
+  src: url('../fonts/anton.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
-   Índice
-   1. Cores, fontes e modo escuro   (mude as cores aqui)
-   2. Base da página
-   3. Fundo (canvas, sol e bolinhas)
-   4. Layout geral e troca de telas
-   5. Tela inicial
-   6. Botões
-   7. Cartão da mensagem
-   8. Chamada do ACAMPs 2027
-   9. Rodapé
-   10. Acessibilidade
-   ========================================================================== */
-
-
-/* ==========================================================================
-   1. CORES, FONTES E MODO ESCURO
-   ========================================================================== */
-
+/* ── 2. PALETA DE CORES E FONTES ── */
 :root {
-  /* Cores principais */
-  --laranja: #FF6A00;
-  --laranja-escuro: #E24E00;
-  --amarelo: #FFC933;
-  --amarelo-claro: #FFE27A;
-  --branco: #FFFFFF;
-
-  /* Cartão da mensagem (modo claro) */
-  --card: #FFFFFF;
-  --card-borda: rgba(255, 255, 255, 0.7);
-  --texto: #3A1C08;
-  --texto-suave: #7A4A2A;
-
-  /* Fontes */
-  --fonte-titulo: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
-  --fonte-texto: 'Nunito', 'Segoe UI', system-ui, sans-serif;
-
-  /* Respeita as áreas do celular (entalhe e barra inferior) */
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --teal-950: #02100e;
+  --teal-900: #04211e;
+  --teal-800: #06302c;
+  --teal-700: #0a4a44;
+  --teal:     #0c6b63;
+  --teal-500: #0f7c72;
+  --orange:   #f4652a;
+  --orange-2: #ff8a3d;
+  --amber:    #ffb25e;
+  --red:      #e23c17;
+  --cream:    #fdf1de;
+  --paper:    #fff8ef;
+  --ink:      #0a2a26;
+  --wa:       #25d366;
+  --disp: 'Anton', 'Arial Narrow', 'Avenir Next Condensed', sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-/* Modo escuro automático (segue o aparelho) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --card: #2A1608;
-    --texto: #FFF1E0;
-    --texto-suave: #FFD9B0;
-    --card-borda: rgba(255, 201, 51, 0.35);
-  }
-}
-
-/* Modo escuro forçado (data-theme="dark" no <html>) */
-:root[data-theme="dark"] {
-  --card: #2A1608;
-  --texto: #FFF1E0;
-  --texto-suave: #FFD9B0;
-  --card-borda: rgba(255, 201, 51, 0.35);
-}
-
-
-/* ==========================================================================
-   2. BASE DA PÁGINA
-   ========================================================================== */
+/* ── 3. RESET E BASE ── */
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 html {
-  height: 100%;
-  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scroll-behavior: smooth;
+  scroll-padding-top: 56px;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@supports (overflow-x: clip) {
+  body { overflow-x: clip; }
 }
 
 body {
-  margin: 0;
-  min-height: 100%;
+  font-family: var(--body);
+  background: var(--teal-900);
+  color: var(--cream);
+  line-height: 1.55;
   overflow-x: hidden;
-
-  font-family: var(--fonte-texto);
-  color: var(--branco);
-
-  /* Fundo laranja com manchas amarelas nos cantos */
-   background-color: #FF7C26;
-  background-attachment: fixed;
-  background-image:
-    radial-gradient(circle at 15% 10%, rgba(255, 201, 51, 0.7) 0, transparent 38%),
-    radial-gradient(circle at 90% 85%, rgba(255, 201, 51, 0.7) 0, transparent 35%),
-    linear-gradient(160deg, #FF9640 0%, #FF7C26 55%, #EF6418 100%);
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Logo da Shalom como imagem de fundo */
-body::before {
-  content: "";
+::selection { background: var(--orange); color: var(--paper); }
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; border: 0; background: none; cursor: pointer; color: inherit; }
+
+.display {
+  font-family: var(--disp);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .015em;
+  line-height: 1.02;
+}
+
+/* ── 4. TEXTURA DE GRÃO ── */
+body::after {
+  content: '';
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 120;
   pointer-events: none;
-
-  background: url("../img/logo-fundo.png") center / min(88vw, 580px) no-repeat;
-  opacity: 0.22;
-  animation: respira 9s ease-in-out infinite;
+  opacity: .055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'%20opacity='0.6'/%3E%3C/svg%3E");
 }
 
-@keyframes respira {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.04); }
-}
-
-
-/* ==========================================================================
-   3. FUNDO (canvas, sol e bolinhas)
-   ========================================================================== */
-
-/* Canvas com a foto em efeito dither (desenhado por js/fundo.js).
-   Para o fundo ficar mais discreto, diminua a opacidade. */
-#fundo {
+/* ── 5. BARRA DE PROGRESSO + TOPO FIXO ── */
+#progressBar {
   position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.5;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  z-index: 140;
+  background: linear-gradient(90deg, var(--amber), var(--orange), var(--red));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
 }
 
-/* Raios do sol (escondidos por enquanto; troque para "block" para voltar) */
-.sol {
-  display: none;
+#topbar {
   position: fixed;
-  top: -14vw;
-  right: -18vw;
-  width: min(70vw, 420px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 226, 122, 0.35) 0 8deg,
-    transparent 8deg 20deg
-  );
-  animation: gira 60s linear infinite;
-  pointer-events: none;
-  z-index: 0;
-}
-
-@keyframes gira {
-  to { transform: rotate(360deg); }
-}
-
-/* Bolinhas decorativas */
-.bola {
-  position: fixed;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.b1 {
-  width: 120px;
-  height: 120px;
-  left: -40px;
-  bottom: 18%;
-}
-
-.b2 {
-  width: 70px;
-  height: 70px;
-  right: 8%;
-  bottom: 8%;
-  background: rgba(255, 201, 51, 0.35);
-}
-
-
-/* ==========================================================================
-   4. LAYOUT GERAL E TROCA DE TELAS
-   ========================================================================== */
-
-main {
-  position: relative;
-  z-index: 1;
-
+  top: 0; left: 0; right: 0;
+  z-index: 130;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: rgba(4, 33, 30, .78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 248, 239, .08);
+  transform: translateY(-110%);
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+#topbar.show { transform: translateY(0); }
+
+.brand {
+  font-family: var(--disp);
+  font-style: italic;
+  font-size: 1.15rem;
+  letter-spacing: .03em;
+  color: var(--paper);
+}
+.brand b { color: var(--orange); font-weight: 400; }
+
+.top-cta {
+  background: var(--orange);
+  color: #1c0d05;
+  font-weight: 800;
+  font-size: .8rem;
+  letter-spacing: .06em;
+  padding: 9px 16px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px -6px rgba(244, 101, 42, .7);
+  transition: transform .15s;
+}
+.top-cta:active { transform: scale(.94); }
+
+/* ── 6. HERO ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: var(--vh, 100vh);
+  display: flex;
   align-items: center;
   justify-content: center;
-
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 28px 20px 20px;
-  text-align: center;
+  padding: 76px 20px 46px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, var(--teal-700) 0%, var(--teal-900) 58%, var(--teal-950) 100%);
 }
 
-/* Cada "tela" (início e mensagem). Só uma fica visível por vez. */
-.tela {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 560px;
-}
+.hero-bg { position: absolute; inset: 0; pointer-events: none; }
 
-.tela.ativa {
-  display: flex;
-  animation: entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes entra {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-
-/* ==========================================================================
-   5. TELA INICIAL
-   ========================================================================== */
-
-/* Etiqueta "ACAMPs 2027" no topo */
-
-
-h1 {
-  margin: 0 0 12px;
-
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
-  font-size: clamp(2.1rem, 9vw, 3.3rem);
-  line-height: 1.05;
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
-}
-
-.sub {
-  max-width: 30ch;
-  margin: 0 0 34px;
-  font-size: 1.1rem;
-  opacity: 0.95;
-}
-
-
-/* ==========================================================================
-   6. BOTÕES
-   ========================================================================== */
-
-/* Botão principal (amarelo, estilo "3D") */
-.btn {
-  min-height: 56px;
-  padding: 18px 34px;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
-  font-size: 1.2rem;
-  color: var(--texto);
-
-  background: var(--amarelo);
-  box-shadow:
-    0 6px 0 #000000,
-    0 14px 28px rgba(120, 40, 0, 0.3);
-
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-}
-
-/* Ao clicar, o botão "afunda" */
-.btn:active {
-  transform: translateY(5px);
-  box-shadow:
-    0 1px 0 #D9A200,
-    0 6px 12px rgba(120, 40, 0, 0.3);
-}
-
-/* Variação grande da tela inicial (pulsa de leve) */
-.btn.grande {
-  padding: 22px 38px;
-  font-size: 1.35rem;
-  animation: pulsa 2.4s ease-in-out infinite;
-}
-
-@keyframes pulsa {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.045); }
-}
-
-/* Botões discretos (voltar, compartilhar) */
-.link {
-  padding: 12px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-
-  font: 600 1rem var(--fonte-texto);
-  color: var(--branco);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  opacity: 0.9;
-}
-
-.link:hover {
-  opacity: 1;
-}
-
-/* Botões lado a lado, abaixo do cartão */
-.acoes {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 26px;
-}
-
-
-/* ==========================================================================
-   7. CARTÃO DA MENSAGEM
-   ========================================================================== */
-
-.cartao {
-  position: relative;
-  width: 100%;
-  margin-bottom: 22px;
-  padding: 34px 24px 26px;
-
-  text-align: center;
-  color: var(--texto);
-
-  background: var(--card);
-  border: 3px solid var(--card-borda);
-  border-radius: 28px;
-  box-shadow: 0 18px 40px rgba(120, 40, 0, 0.35);
-}
-
-/* Aspas amarelas no topo do cartão */
-.cartao::before {
-  content: "“";
+.blob {
   position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-
-  font: 800 5rem/1 var(--fonte-titulo);
-  color: var(--amarelo);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .5;
 }
 
-/* Texto do versículo */
-.versiculo {
-  margin: 22px 0 12px;
-
-  font-family: var(--fonte-titulo);
-  font-weight: 600;
-  font-size: clamp(1.3rem, 5.4vw, 1.75rem);
-  line-height: 1.3;
+.blob-a {
+  width: 64vw; height: 64vw;
+  max-width: 420px; max-height: 420px;
+  background: rgba(244, 101, 42, .5);
+  top: -10%; right: -18%;
+  animation: drift 13s ease-in-out infinite alternate;
 }
 
-/* Etiqueta com a referência (ex.: João 3,16) */
-.ref {
-  display: inline-block;
-  margin-bottom: 18px;
-  padding: 4px 14px;
-  border-radius: 999px;
-
-  font-weight: 700;
-  font-size: 0.95rem;
-  color: var(--branco);
-
-  background: var(--laranja);
+.blob-b {
+  width: 70vw; height: 70vw;
+  max-width: 460px; max-height: 460px;
+  background: rgba(15, 124, 114, .65);
+  bottom: -16%; left: -22%;
+  animation: drift 17s ease-in-out infinite alternate-reverse;
 }
 
-/* Frase de reflexão */
-.frase {
-  max-width: 40ch;
-  margin: 0 auto;
-
-  font-size: 1.05rem;
-  line-height: 1.55;
-  color: var(--texto-suave);
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-30px, 34px) scale(1.12); }
 }
 
-/* Animação ao sortear uma nova mensagem */
-.cartao.troca {
-  animation: vira 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  will-change: opacity;
 }
 
-@keyframes vira {
-  from {
-    opacity: 0;
-    transform: rotateX(-25deg) translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-
-/* ==========================================================================
-   8. CHAMADA DO ACAMPs 2027
-   ========================================================================== */
-
-.acamps {
-  width: 100%;
-  padding: 22px 20px;
-
-  background: rgba(255, 255, 255, 0.18);
-  border: 2px dashed rgba(255, 255, 255, 0.7);
-  border-radius: 24px;
-  backdrop-filter: blur(4px);
-}
-
-.acamps p {
-  margin: 0 0 10px;
-  font-size: 1.08rem;
-  line-height: 1.5;
-}
-
-/* Nome do evento em destaque */
-.acamps .nome {
-  margin: 6px 0 12px;
-
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
-  font-size: clamp(2rem, 9vw, 2.8rem);
-  line-height: 1;
-  color: var(--branco);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
-}
-
-/* Botão "Mais Informações" */
-.custom-button {
+.badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-
-  font-family: Montserrat, system-ui, sans-serif;
-  font-weight: bold;
-  color: #ffffff;
-  text-decoration: none;
-
-  background-color: #ffc833;
-  border: 1px solid #ffc833;
-  border-radius: 16px;
-  cursor: pointer;
-}
-
-.custom-button:hover {
-  color: #ffffff;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  filter: brightness(110%);
-  transform: scale(0.95);
-  transition: all 0.3s ease;
-}
-
-
-/* ==========================================================================
-   9. RODAPÉ  (9b = player de música)
-   ========================================================================== */
-
-footer {
-  position: relative;
-  z-index: 1;
-  padding: 18px 20px 26px;
-  text-align: center;
-  font-size: 0.95rem;
-}
-
-footer strong {
-  display: block;
-  font-family: var(--fonte-titulo);
-  font-size: 1.1rem;
-}
-
-footer a {
+  gap: 8px;
+  font-size: .62rem;
   font-weight: 700;
-  color: var(--branco);
-  text-underline-offset: 4px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: rgba(253, 241, 222, .85);
+  border: 1px solid rgba(253, 241, 222, .25);
+  background: rgba(6, 48, 44, .5);
+  padding: 9px 16px;
+  border-radius: 999px;
+  margin-bottom: 26px;
+}
+.badge svg { flex: none; }
+
+.poster-wrap {
+  width: min(84vw, 42vh, 400px);
+  width: min(84vw, 42svh, 400px);
+  will-change: transform;
 }
 
+.poster {
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 248, 239, .16);
+  box-shadow:
+    0 30px 80px -18px rgba(244, 101, 42, .5),
+    0 18px 50px -12px rgba(2, 16, 14, .8);
+  animation: float 7s ease-in-out infinite;
+}
 
-/* ==========================================================================
-   9b. PLAYER DE MÚSICA (canto inferior direito, estilo "tocando agora")
-   ========================================================================== */
+@keyframes float {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50%      { transform: rotate(-1deg) translateY(-10px); }
+}
 
-.player {
-  position: fixed;
-  right: 14px;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+.year {
+  position: relative;
+  z-index: 3;
+  margin-top: -14px;
+  font-size: clamp(4.6rem, 26vw, 8.5rem);
+  background: linear-gradient(180deg, var(--amber) 8%, var(--orange) 55%, var(--red) 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 26px rgba(244, 101, 42, .35));
+  will-change: transform;
+}
+
+.hero-tag {
+  margin-top: 12px;
+  font-size: .98rem;
+  color: rgba(253, 241, 222, .88);
+  max-width: 32ch;
+}
+.hero-tag b { color: var(--amber); font-weight: 700; }
+
+.scroll-cue {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: rgba(253, 241, 222, .6);
+}
+.scroll-cue svg { animation: bob 1.7s ease-in-out infinite; }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0);   opacity: .55; }
+  50%      { transform: translateY(7px); opacity: 1; }
+}
+
+/* ── 7. LETREIROS ANIMADOS (marquee) ── */
+.marquee-clip {
+  position: relative;
   z-index: 5;
-}
-
-/* Botão redondo com nota musical */
-.pl-btn {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-
-  color: #3A1C08;
-  background: var(--amarelo);
-  box-shadow: 0 4px 0 #D9A200, 0 10px 20px rgba(120, 40, 0, 0.3);
-  transition: transform 0.15s;
-}
-
-.pl-btn:hover  { transform: translateY(-2px); }
-.pl-btn:active { transform: translateY(3px); }
-
-/* Cartão do player (fica escondido até abrir; o vídeo continua tocando) */
-.pl-card {
-  position: absolute;
-  right: 0;
-  bottom: 64px;
-  width: min(290px, calc(100vw - 28px));
-  max-height: calc(100dvh - 100px);
-  overflow-y: auto;
-  padding: 10px 16px 16px;
-
-  color: #FFFFFF;
-  background: #1C1C1E;
-  border-radius: 28px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(12px) scale(0.97);
-  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
-}
-
-.pl-card.aberto {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-}
-
-/* Barrinha branca no topo (toque para fechar) */
-.pl-handle {
-  display: block;
-  width: 64px;
-  height: 22px;
-  margin: 0 auto 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.pl-handle::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 5px;
-  border-radius: 3px;
-  background: #FFFFFF;
-}
-
-/* Quadrado preto onde aparece o vídeo */
-.pl-tela {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
   overflow: hidden;
-  background: #000000;
-  border-radius: 18px;
+  padding: 16px 0;
+  margin: -16px 0;
 }
 
-.pl-video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
+.marquee {
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--orange);
+  color: #1c0d05;
+  transform: rotate(-1.6deg) scale(1.03);
+  border-top: 2px solid #1c0d05;
+  border-bottom: 2px solid #1c0d05;
 }
 
-.pl-video iframe {
+.marquee-track {
+  display: flex;
+  width: max-content;
+  flex-wrap: nowrap;
+  will-change: transform;
+  animation: marquee-move 18s linear infinite;
+}
+
+.marquee-track span {
+  display: block;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-family: var(--disp);
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 1.35rem;
+  letter-spacing: .04em;
+  padding: 10px 0;
+}
+
+@keyframes marquee-move {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+.marquee--rev {
+  background: var(--teal-500);
+  color: var(--cream);
+  transform: rotate(1.4deg) scale(1.03);
+  border-color: var(--teal-950);
+}
+.marquee--rev .marquee-track {
+  animation-direction: reverse;
+  animation-duration: 24s;
+}
+
+/* ── 8. FOTOS QUE TROCAM NA ROLAGEM ── */
+.scrolly-track {
+  position: relative;
+  height: calc(var(--vh, 100vh) * 5.6);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: var(--vh, 100vh);
+  overflow: hidden;
+  background: var(--teal-950);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+.slide:first-child { opacity: 1; visibility: visible; }
+
+.slide-imgwrap {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.14);
+  will-change: transform;
+}
+
+.slide-imgwrap img {
   width: 100%;
   height: 100%;
-  border: 0;
-  pointer-events: none;   /* os controles são os do nosso player */
+  object-fit: cover;
 }
 
-.pl-aviso {
-  display: none;
-  margin: 0;
-  font-weight: 700;
-  color: #FFFFFF;
+.slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(2, 16, 14, .5)  0%,
+    rgba(2, 16, 14, .06) 34%,
+    rgba(2, 16, 14, .16) 55%,
+    rgba(2, 16, 14, .92) 88%);
 }
 
-/* Sem link configurado: mostra o aviso e deixa os controles apagados */
-.pl-card.sem-musica .pl-video { display: none; }
-.pl-card.sem-musica .pl-aviso { display: block; }
-.pl-card.sem-musica .pl-ctrl,
-.pl-card.sem-musica .pl-vol,
-.pl-card.sem-musica .rg.prog,
-.pl-card.sem-musica .pl-tempos { opacity: 0.35; pointer-events: none; }
+.slide-copy {
+  position: absolute;
+  z-index: 3;
+  left: 22px;
+  left: max(22px, calc((100vw - 560px) / 2));
+  right: 64px;
+  bottom: 74px;
+  will-change: transform, opacity;
+}
 
-/* Título e link do YouTube */
-.pl-info {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+.slide-kicker {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
-  margin: 14px 2px 12px;
+  font-size: .62rem;
   font-weight: 800;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--amber);
 }
 
-.pl-info a {
-  flex-shrink: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #BDBDC2;
-}
-
-/* Barras (progresso e volume) */
-.rg {
-  display: block;
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  --p: 0%;
-}
-
-.rg::-webkit-slider-runnable-track {
-  height: 4px;
+.slide-kicker::before {
+  content: '';
+  width: 26px;
+  height: 3px;
+  background: var(--orange);
   border-radius: 2px;
-  background: linear-gradient(to right, #FFFFFF var(--p), #5A5A5E var(--p));
 }
 
-.rg::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(to right, #FFFFFF var(--p), #5A5A5E var(--p));
+.slide-word {
+  font-size: clamp(3rem, 15vw, 5.2rem);
+  color: var(--paper);
+  margin: 8px 0 10px;
+  text-shadow: 0 6px 30px rgba(2, 16, 14, .6);
+}
+.slide-word em { font-style: italic; color: var(--orange-2); }
+
+.slide-text {
+  font-size: .98rem;
+  color: rgba(253, 241, 222, .92);
+  max-width: 34ch;
+  text-shadow: 0 2px 14px rgba(2, 16, 14, .8);
 }
 
-.rg::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -5px;
-  border: 0;
-  border-radius: 50%;
-  background: #FFFFFF;
+.stage-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
 }
 
-.rg::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border: 0;
-  border-radius: 50%;
-  background: #FFFFFF;
-}
-
-.rg.prog::-webkit-slider-thumb { width: 8px; height: 8px; margin-top: -2px; }
-.rg.prog::-moz-range-thumb     { width: 8px; height: 8px; }
-
-.pl-tempos {
-  display: flex;
-  justify-content: space-between;
-  margin-top: -2px;
-  font-size: 0.8rem;
-  color: #BDBDC2;
-}
-
-/* Voltar, tocar/pausar e avançar */
-.pl-ctrl {
+.stage-label {
+  position: absolute;
+  top: calc(66px + env(safe-area-inset-top));
+  left: 22px;
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  margin: 8px 0 6px;
+  gap: 8px;
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: rgba(253, 241, 222, .75);
+}
+.stage-label i { font-style: normal; color: var(--orange); }
+
+#counter {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  right: 20px;
+  font-family: var(--disp);
+  font-style: italic;
+  font-size: 1rem;
+  letter-spacing: .12em;
+  color: rgba(253, 241, 222, .9);
+  background: rgba(2, 16, 14, .4);
+  border: 1px solid rgba(253, 241, 222, .2);
+  padding: 6px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-.pl-ctrl button {
+#dots {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(253, 241, 222, .38);
+  transition: all .35s cubic-bezier(.22, 1, .36, 1);
+}
+
+.dot.on {
+  height: 28px;
+  background: var(--orange);
+  box-shadow: 0 0 14px rgba(244, 101, 42, .8);
+}
+
+#stageHint {
+  position: absolute;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: rgba(253, 241, 222, .65);
+  transition: opacity .4s;
+}
+#stageHint svg { animation: bob 1.7s ease-in-out infinite; }
+
+/* ── 9. SEÇÕES GENÉRICAS ── */
+section { position: relative; }
+
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 76px 22px;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+
+.kicker::before {
+  content: '';
+  width: 26px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+/* ── 10. VERSÍCULO ── */
+.verse {
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  background-image: radial-gradient(rgba(12, 107, 99, .14) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+}
+
+.verse .wrap { padding: 84px 24px; }
+
+.verse-quote {
+  font-size: clamp(2.3rem, 10vw, 3.9rem);
+  margin: 18px 0 14px;
+  color: var(--teal-800);
+}
+.verse-quote em { font-style: italic; color: var(--orange); }
+
+.verse-ref {
+  font-weight: 800;
+  letter-spacing: .22em;
+  font-size: .72rem;
+  color: var(--teal);
+  text-transform: uppercase;
+}
+
+.verse-note {
+  margin-top: 18px;
+  font-size: .95rem;
+  color: rgba(10, 42, 38, .8);
+  max-width: 36ch;
+}
+
+.verse-cross {
+  position: absolute;
+  right: -30px;
+  top: 30px;
+  opacity: .09;
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+/* ── 11. SOBRE O ACAMPS (3 pilares) ── */
+.about {
+  background: linear-gradient(180deg, var(--teal-900), var(--teal-800));
+}
+
+.about::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(70% 40% at 100% 0%, rgba(244, 101, 42, .16), transparent 70%);
+}
+
+.about-title {
+  font-size: clamp(2.2rem, 10vw, 3.4rem);
+  color: var(--paper);
+  margin: 16px 0 16px;
+}
+.about-title em { font-style: italic; color: var(--orange-2); }
+
+.about-text { font-size: .98rem; color: rgba(253, 241, 222, .86); }
+.about-text b { color: var(--amber); }
+
+.verse-chip {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 178, 94, .5);
+  color: var(--amber);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.pillars {
+  margin-top: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pillar {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: rgba(255, 248, 239, .05);
+  border: 1px solid rgba(255, 248, 239, .1);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.pillar-ic {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
-  padding: 8px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  color: #FFFFFF;
+  background: linear-gradient(145deg, var(--orange), var(--red));
+  color: var(--paper);
+  box-shadow: 0 8px 20px -8px rgba(244, 101, 42, .8);
 }
 
-.pl-ctrl button:active { transform: scale(0.9); }
+.pillar h3 {
+  font-family: var(--disp);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: 1.25rem;
+  letter-spacing: .03em;
+  color: var(--paper);
+  margin-bottom: 4px;
+}
 
-/* Alterna entre o ícone de play e o de pausa */
-.pl-play .i-pause        { display: none; }
-.pl-play.tocando .i-play { display: none; }
-.pl-play.tocando .i-pause { display: block; }
+.pillar p { font-size: .88rem; color: rgba(253, 241, 222, .78); }
 
-/* Volume */
-.pl-vol {
+/* ── 12. CONTATO: OS 3 BOTÕES FINAIS ── */
+.cta {
+  background: linear-gradient(180deg, var(--teal-800), var(--teal-950));
+  border-top: 1px solid rgba(255, 248, 239, .07);
+}
+
+.cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(80% 46% at 50% 0%, rgba(244, 101, 42, .2), transparent 72%);
+}
+
+.cta-title {
+  font-size: clamp(3rem, 14vw, 4.6rem);
+  color: var(--paper);
+  margin: 16px 0 12px;
+}
+.cta-title em { font-style: italic; color: var(--orange); }
+
+.cta-text {
+  font-size: .98rem;
+  color: rgba(253, 241, 222, .86);
+  max-width: 36ch;
+}
+
+.cta-buttons {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.btn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: #BDBDC2;
+  gap: 14px;
+  min-height: 70px;
+  padding: 13px 16px;
+  border-radius: 19px;
+  box-shadow: 0 14px 34px -14px rgba(2, 16, 14, .9);
+  transition:
+    transform .16s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .2s;
+}
+.btn:active { transform: scale(.965); }
+
+.btn-ic {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .2);
 }
 
-.pl-vol .rg { flex: 1; }
+.btn-tx {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  text-align: left;
+}
+.btn-tx b     { font-size: 1rem; font-weight: 800; }
+.btn-tx small { font-size: .74rem; font-weight: 500; opacity: .85; }
 
-.pl-btn:focus-visible,
-.pl-card button:focus-visible,
-.pl-card a:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+.btn-arrow { margin-left: auto; flex: none; opacity: .85; }
 
-
-/* ==========================================================================
-   10. ACESSIBILIDADE
-   ========================================================================== */
-
-/* Contorno visível ao navegar pelo teclado */
-.btn:focus-visible,
-.link:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--branco);
-  outline-offset: 4px;
+.btn-ig {
+  background: linear-gradient(45deg, #feda75, #fa7e1e 28%, #d62976 58%, #962fbf 82%, #4f5bd5);
+  color: #fff;
 }
 
-/* Quem prefere menos movimento não vê animações */
+.btn-wa { background: var(--wa); color: #04331c; }
+.btn-wa .btn-ic { background: rgba(4, 51, 28, .14); }
+
+.btn-sh { background: var(--cream); color: var(--ink); }
+.btn-sh .btn-ic {
+  background: linear-gradient(45deg, #fa7e1e, #d62976 55%, #962fbf);
+  color: #fff;
+}
+
+.cta-note {
+  margin-top: 22px;
+  font-size: .8rem;
+  color: rgba(253, 241, 222, .6);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── 13. RODAPÉ ── */
+footer {
+  background: var(--teal-950);
+  text-align: center;
+  padding: 34px 20px calc(40px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 248, 239, .06);
+}
+
+.foot-brand {
+  font-family: var(--disp);
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 1.3rem;
+  color: var(--paper);
+}
+.foot-brand b { color: var(--orange); font-weight: 400; }
+
+.foot-verse { margin-top: 8px; font-size: .78rem; color: rgba(253, 241, 222, .55); }
+.foot-line  { margin-top: 6px; font-size: .72rem; color: rgba(253, 241, 222, .4); }
+
+.foot-top {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+/* ── 14. ANIMAÇÕES DE ENTRADA (reveals) ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity .8s cubic-bezier(.22, 1, .36, 1),
+    transform .8s cubic-bezier(.22, 1, .36, 1);
+}
+
+.reveal.in { opacity: 1; transform: none; }
+
+.reveal[data-d="1"] { transition-delay: .1s; }
+.reveal[data-d="2"] { transition-delay: .2s; }
+.reveal[data-d="3"] { transition-delay: .3s; }
+
+/* ── 15. TELAS MAIORES ── */
+@media (min-width: 700px) {
+  .slide-copy { right: auto; max-width: 520px; }
+  .marquee-track span { font-size: 1.6rem; }
+}
+
+/* ── 16. ACESSIBILIDADE: movimento reduzido ── */
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
+  html { scroll-behavior: auto; }
+
+  .poster,
+  .blob-a,
+  .blob-b,
+  .scroll-cue svg,
+  #stageHint svg,
+
+  .reveal { transition: none; opacity: 1; transform: none; }
 }

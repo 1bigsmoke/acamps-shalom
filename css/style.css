@@ -714,14 +714,14 @@ section { position: relative; }
 
 .btn-sh { background: var(--cream); color: var(--ink); }
 .btn-sh .btn-ic {
-  background: linear-gradient(45deg, #fa7e1e, #d62976 55%, #962fbf);
-  color: #fff;
+  background: linear-gradient(45deg, #37ff30, #96ff50 55%, #81ff5a);
+  color: #0e0e0e;
 }
 
 .cta-note {
   margin-top: 22px;
   font-size: .8rem;
-  color: rgba(253, 241, 222, .6);
+  color: rgba(255, 255, 255, 0.6);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -790,3 +790,6 @@ footer {
 
   .reveal { transition: none; opacity: 1; transform: none; }
 }
+
+
+

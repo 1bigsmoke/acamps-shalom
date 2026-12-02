@@ -187,3 +187,4 @@ document.querySelectorAll('[data-link]').forEach(function (anchor) {
     document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
   }
 })();
+
